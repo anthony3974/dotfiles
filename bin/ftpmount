@@ -1,0 +1,11 @@
+#!/bin/bash
+read -p "Server IP: " ip
+mkdir -p ~/ftpmount
+pass=$(rclone obscure anonymous)
+rclone mount ":ftp,host=$ip,port=2121,user=anonymous,pass=$pass:" ~/ftpmount --daemon --vfs-cache-mode writes
+sleep 2
+if mountpoint -q ~/ftpmount; then
+    echo "Mounted at ~/ftpmount"
+else
+    echo "Mount failed. Run the rclone command by hand to see the error."
+fi
