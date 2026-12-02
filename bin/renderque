@@ -21,6 +21,15 @@ EXT="mp4"
 
 mkdir -p "$WATCH_DIR" "$DONE_DIR" "$OUT_DIR"
 
+# Window deadline (set by the night/day service units). 0 = no limit (manual runs).
+# Files whose estimated encode time won't fit in the remaining window are skipped
+# so nothing is cut off at the RuntimeMaxSec hard stop. Estimate = duration / SPEED,
+# where SPEED (realtime multiple) starts conservative and only ever drops if a
+# finished file turns out slower.
+WINDOW_SECS="${RENDER_WINDOW_SECS:-0}"
+SPEED="${RENDER_MIN_SPEED:-3}"
+START_EPOCH=$(date +%s)
+
 LOCKFILE="/tmp/autotranscode.lock"
 exec 200>"$LOCKFILE"
 flock -n 200 || exit 0
@@ -36,6 +45,16 @@ cleanup() {
   if [[ -n "$HB_PID" ]] && kill -0 "$HB_PID" 2>/dev/null; then
     kill -TERM "$HB_PID" 2>/dev/null || true
     wait "$HB_PID" 2>/dev/null || true
+  fi
+
+  # Fedora: HB_PID is only the `flatpak run` wrapper; the real encoder runs in its own
+  # Flatpak scope and survives the kill above (orphan keeps encoding to a deleted file).
+  # Kill just this job's encoder by its output path (not `flatpak kill`, which would
+  # also close a HandBrake GUI window if one is open).
+  if [[ -n "$CURRENT_TEMP" ]]; then
+    esc=$(printf '%s' "$CURRENT_TEMP" | sed 's/[][\.*^$+?(){}|/]/\\&/g')
+    pkill -TERM -f -- "HandBrakeCLI .*-o $esc" 2>/dev/null || true
+    sleep 2
   fi
 
   # Remove partial transcode file
@@ -59,6 +78,18 @@ while IFS= read -r -d '' file; do
     continue
   fi
 
+  dur=0
+  if [[ "$WINDOW_SECS" -gt 0 ]]; then
+    dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$file" 2>/dev/null | cut -d. -f1)
+    dur="${dur:-0}"
+    remaining=$(( WINDOW_SECS - ($(date +%s) - START_EPOCH) ))
+    est=$(awk -v d="$dur" -v s="$SPEED" 'BEGIN{printf "%d", (d/s)*1.15}')
+    if [[ "$est" -gt "$remaining" ]]; then
+      echo "[$(date '+%Y-%m-%d %H:%M:%S')] Skipping (est ${est}s > ${remaining}s left in window): ${file#"$WATCH_DIR"/}"
+      continue
+    fi
+  fi
+
   rel_path="${file#"$WATCH_DIR"/}"
   rel_dir="$(dirname "$rel_path")"
   filename="$(basename "$file")"
@@ -74,6 +105,7 @@ while IFS= read -r -d '' file; do
   CURRENT_TEMP="$temp_target"
 
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] Starting transcode: $rel_path"
+  file_start=$(date +%s)
 
   # Run HandBrakeCLI in background to capture PID, then wait
   HandBrakeCLI \
@@ -88,6 +120,11 @@ while IFS= read -r -d '' file; do
     mv -f "$temp_target" "$target"
     mv -f "$file" "$done_subdir/"
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] Finished: $rel_path"
+    if [[ "$dur" -gt 0 ]]; then
+      elapsed=$(( $(date +%s) - file_start ))
+      [[ "$elapsed" -lt 1 ]] && elapsed=1
+      SPEED=$(awk -v d="$dur" -v e="$elapsed" -v s="$SPEED" 'BEGIN{o=d/e; printf "%.2f", (o<s?o:s)}')
+    fi
     CURRENT_TEMP=""
     HB_PID=""
   else
