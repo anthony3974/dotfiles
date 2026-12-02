@@ -96,6 +96,8 @@ alias agame='cd ~/Documents/unity/Ace-Barcade/'
 alias lgame='cd ~/Documents/unity/Last-Lamp/'
 alias sgame='cd ~/Documents/unity/Scoop-and-Sausage/'
 alias uuu='cd ~/Documents/unity/'
+alias newfeh='mkdir -p keep trash && feh --scale-down --action1 "mv --backup=numbered %F ./keep/" --action2 "mv --backup=numbered %F ./trash/"'
+
 
 # My functions
 md() {
