@@ -39,7 +39,7 @@ CURRENT_TEMP=""
 HB_PID=""
 
 cleanup() {
-  echo -e "\n[$(date '+%Y-%m-%d %H:%M:%S')] Aborted by user. Cleaning up..."
+  echo -e "\n[$(date '+%Y-%m-%d %H:%M:%S')] Interrupted by signal (Ctrl+C or service stop). Cleaning up..."
 
   # Terminate HandBrakeCLI if it is currently running
   if [[ -n "$HB_PID" ]] && kill -0 "$HB_PID" 2>/dev/null; then
@@ -80,8 +80,8 @@ while IFS= read -r -d '' file; do
 
   dur=0
   if [[ "$WINDOW_SECS" -gt 0 ]]; then
-    dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$file" 2>/dev/null | cut -d. -f1)
-    dur="${dur:-0}"
+    dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$file" 2>/dev/null | cut -d. -f1 || true)
+    [[ "$dur" =~ ^[0-9]+$ ]] || dur=0
     remaining=$(( WINDOW_SECS - ($(date +%s) - START_EPOCH) ))
     est=$(awk -v d="$dur" -v s="$SPEED" 'BEGIN{printf "%d", (d/s)*1.15}')
     if [[ "$est" -gt "$remaining" ]]; then
@@ -101,7 +101,7 @@ while IFS= read -r -d '' file; do
   mkdir -p "$target_dir" "$done_subdir"
 
   target="$target_dir/${base}.$EXT"
-  temp_target="$target_dir/.${base}.$EXT.tmp"
+  temp_target="$target_dir/.${base}.tmp.$EXT"
   CURRENT_TEMP="$temp_target"
 
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] Starting transcode: $rel_path"
@@ -111,7 +111,7 @@ while IFS= read -r -d '' file; do
   HandBrakeCLI \
     -i "$file" -o "$temp_target" \
     --preset-import-file "$PRESET_FILE" \
-    --preset "$PRESET_NAME" < /dev/null &
+    --preset "$PRESET_NAME" < /dev/null 200>&- &
 
   HB_PID=$!
 
