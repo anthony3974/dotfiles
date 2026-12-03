@@ -39,6 +39,7 @@ alias ls='ls --color=auto'
 alias ll='ls -lh'
 alias la='ls -a'
 alias li='ls -1N'
+alias ld='ls -lt --time-style=long-iso'
 alias grep='grep --color=auto'
 
 # 'PS1' prompt configuration
