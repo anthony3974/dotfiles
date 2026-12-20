@@ -2,7 +2,8 @@
 read -p "Server IP: " ip
 mkdir -p ~/ftpmount
 pass=$(rclone obscure anonymous)
-rclone mount ":ftp,host=$ip,port=2121,user=anonymous,pass=$pass:" ~/ftpmount --daemon --vfs-cache-mode writes
+rclone mount ":ftp,host=$ip,port=2121,user=anonymous,pass=$pass:" ~/ftpmount --daemon --vfs-cache-mode writes \
+    --contimeout 10s --timeout 30s --low-level-retries 3
 sleep 2
 if mountpoint -q ~/ftpmount; then
     echo "Mounted at ~/ftpmount"
