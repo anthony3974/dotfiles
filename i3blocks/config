@@ -23,8 +23,9 @@ command=awk '{l=$1; col=(l>=16.0?"#e06c75":(l>=8.0?"#e5c07b":"#ffffff")); printf
 interval=10
 
 [uptime]
+markup=pango
 label=UP: 
-command=awk '{s=int($1); if (s>=86400) print int(s/86400) "d"; else if (s>=3600) print int(s/3600) "h"; else print int(s/60) "m"}' /proc/uptime
+command=awk '{s=int($1); d=int(s/86400); v=(d>0 ? d "d" : (s>=3600 ? int(s/3600) "h" : int(s/60) "m")); col=(d>20?"#e06c75":(d>10?"#e5c07b":"#ffffff")); printf "<span foreground=\"%s\">%s</span>\n", col, v}' /proc/uptime
 interval=60
 
 [battery]
