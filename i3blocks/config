@@ -22,6 +22,11 @@ markup=pango
 command=awk '{l=$1; col=(l>=16.0?"#e06c75":(l>=8.0?"#e5c07b":"#ffffff")); printf "<span foreground=\"%s\">LOAD:</span> <span foreground=\"#ffffff\">%s</span>\n", col, l}' /proc/loadavg
 interval=10
 
+[uptime]
+label=UP: 
+command=awk '{s=int($1); if (s>=86400) print int(s/86400) "d"; else if (s>=3600) print int(s/3600) "h"; else print int(s/60) "m"}' /proc/uptime
+interval=60
+
 [battery]
 markup=pango
 command=sh -c 'b=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -n1); [ -d "$b" ] || exit 0; cap=$(cat "$b/capacity" 2>/dev/null); stat=$(cat "$b/status" 2>/dev/null); [ -n "$cap" ] && awk -v c="$cap" -v s="$stat" '\''BEGIN { col=(c<=15?"#e06c75":(c<=30?"#e5c07b":"#ffffff")); printf "<span foreground=\"%s\">BAT:</span> <span foreground=\"#ffffff\">%d%% (%s)</span>\n", col, c, s }'\'
