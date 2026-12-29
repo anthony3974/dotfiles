@@ -1,11 +1,38 @@
 #!/bin/bash
+# Mount an anonymous FTP server (port 2121) on ~/ftpmount. A background watcher
+# unmounts it once the server stops answering, so file managers don't hang on it.
+mnt=~/ftpmount
+
+is_mounted() { findmnt -n "$mnt" >/dev/null; } # reads the mount table, never the share
+unmount() { fusermount3 -uz "$mnt" 2>/dev/null || fusermount -uz "$mnt"; }
+
+# ftpmount --watch IP: unmount after 3 failed checks in a row, about a minute
+if [[ $1 == --watch ]]; then
+    fails=0
+    while is_mounted; do
+        if timeout 5 bash -c 'exec 3<>"/dev/tcp/$1/2121"' _ "$2" 2>/dev/null; then
+            fails=0
+        elif ((++fails >= 3)); then
+            unmount
+            command -v notify-send >/dev/null &&
+                notify-send ftpmount "$2 stopped answering, unmounted ~/ftpmount"
+            break
+        fi
+        sleep 20
+    done
+    exit
+fi
+
 read -p "Server IP: " ip
-mkdir -p ~/ftpmount
+pkill -f 'ftpmount --watch' # an old watcher would be checking the old IP
+is_mounted && unmount
+mkdir -p "$mnt"
 pass=$(rclone obscure anonymous)
-rclone mount ":ftp,host=$ip,port=2121,user=anonymous,pass=$pass:" ~/ftpmount --daemon --vfs-cache-mode writes \
+rclone mount ":ftp,host=$ip,port=2121,user=anonymous,pass=$pass:" "$mnt" --daemon --vfs-cache-mode writes \
     --contimeout 10s --timeout 30s --low-level-retries 3
 sleep 2
-if mountpoint -q ~/ftpmount; then
+if is_mounted; then
+    setsid -f "$0" --watch "$ip" </dev/null >/dev/null 2>&1
     echo "Mounted at ~/ftpmount"
 else
     echo "Mount failed. Run the rclone command by hand to see the error."
