@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Show or hide the polybar status bar (runs alongside i3bar).
+# Usage: polybar-toggle [toggle|start|stop]
+
+stop() {
+    pkill -x polybar
+    while pgrep -x polybar >/dev/null; do sleep 0.1; done
+}
+
+start() {
+    log=${XDG_RUNTIME_DIR:-/tmp}/polybar.log
+    : > "$log"
+    # one bar per active monitor, like i3bar
+    for m in $(polybar --list-monitors | cut -d: -f1); do
+        MONITOR=$m setsid -f polybar main >>"$log" 2>&1
+    done
+}
+
+case ${1:-toggle} in
+    toggle) if pgrep -x polybar >/dev/null; then stop; else start; fi ;;
+    start)  stop; start ;;
+    stop)   stop ;;
+    *)      echo "usage: polybar-toggle [toggle|start|stop]" >&2; exit 2 ;;
+esac

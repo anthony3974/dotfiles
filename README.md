@@ -13,6 +13,7 @@ either path edits the tracked file.
 | `i3/conf.d/` | `~/.config/i3/conf.d` | extra i3 includes (e.g. `i3bar.conf`) |
 | `i3/hosts/desktop.conf`, `laptop.conf` | `~/.config/i3/local.conf` | per-machine i3 override (pick one) |
 | `i3blocks/` | `~/.config/i3blocks` | status bar config + `mediaplayer`, `volume` scripts |
+| `polybar/` | `~/.config/polybar` | polybar copy of the i3 bar, with a click calendar; start/stop with `polybar-toggle` |
 | `rofi/config.rasi` | `~/.config/rofi/config.rasi` | app launcher (`$mod+space`) matching and sorting |
 | `xmodmap/Xmodmap` | `~/.Xmodmap` | X keyboard remapping |
 | `bin/` | `~/.local/bin` | personal scripts, on `PATH` |
@@ -112,7 +113,22 @@ This file lives in `~/.config/rofi`, not in the i3 config. It limits drun matchi
 app names and turns on sorting. Test with `rofi -show drun`, typing `steam` and
 `mission center`.
 
-### 7. Apply Changes
+### 7. Link polybar (optional, not the default bar yet)
+
+```bash
+ln -sfn ~/dotfiles/polybar ~/.config/polybar
+polybar-toggle   # run again to hide
+```
+
+Needs `polybar`, `playerctl`, `pactl` and GTK 3 for Python (`python3-gobject` on
+Fedora, `python-gobject` on Arch). It runs next to i3bar; tray icons stay on i3bar
+while both are up.
+
+To replace i3bar: in `i3/config` remove the `include ~/.config/i3/conf.d/i3bar.conf`
+line, add `exec_always --no-startup-id ~/.local/bin/polybar-toggle start`, then
+restart i3. Volume keys need no change (polybar updates by itself).
+
+### 8. Apply Changes
 
 ```bash
 i3-msg restart
