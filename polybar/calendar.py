@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Pop-up calendar for polybar's date module.
 
-Run once to open it next to the mouse, run again (click the date again) or
-press Escape to close it.
+Run once to open it next to the mouse. A click anywhere outside it, Escape,
+Super or running it again closes it.
+
+It works like a menu: an override-redirect window (i3 leaves it alone) that
+grabs the mouse and keyboard, so it sees the clicks made elsewhere.
 """
 import sys
 
@@ -10,7 +13,7 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gdk, Gio, Gtk  # noqa: E402
+from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 
 GAP = 30  # keeps the popup clear of the bar
 
@@ -50,27 +53,46 @@ class Calendar(Gtk.Application):
         Gtk.StyleContext.add_provider_for_screen(
             screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
 
-        win = Gtk.ApplicationWindow(application=self, title="Calendar")
-        win.set_decorated(False)
-        win.set_resizable(False)
-        win.set_type_hint(Gdk.WindowTypeHint.DIALOG)  # i3 floats dialogs
-        win.set_skip_taskbar_hint(True)
-        win.set_keep_above(True)
-        win.stick()
+        win = Gtk.Window(type=Gtk.WindowType.POPUP, title="Calendar")
+        self.add_window(win)
 
         cal = Gtk.Calendar()
         cal.set_display_options(Gtk.CalendarDisplayOptions.SHOW_HEADING
                                 | Gtk.CalendarDisplayOptions.SHOW_DAY_NAMES)
         win.add(cal)
         win.connect("key-press-event", self.on_key)
+        win.connect("button-press-event", self.on_click)
+        win.connect("grab-broken-event", lambda *_: self.quit())
         self.window = win
 
         cal.show()
         x, y = self.position(cal)
         win.move(x, y)
         win.show()
-        win.move(x, y)
-        win.present()
+        self.tries = 0
+        if not self.grab():
+            GLib.timeout_add(50, lambda: not self.grab())
+
+    def grab(self):
+        """Grab input. Can fail briefly while the bar still holds the click."""
+        window = self.window.get_window()
+        seat = window.get_display().get_default_seat()
+        status = seat.grab(window, Gdk.SeatCapabilities.ALL, True,
+                           None, None, None)
+        if status == Gdk.GrabStatus.SUCCESS:
+            return True
+        self.tries += 1
+        if self.tries > 40:  # never leave a popup that can't be dismissed
+            self.quit()
+            return True
+        return False
+
+    def on_click(self, window, event):
+        _, left, top = window.get_window().get_origin()
+        size = window.get_allocation()
+        if not (left <= event.x_root < left + size.width
+                and top <= event.y_root < top + size.height):
+            self.quit()
 
     def position(self, child):
         """Below the mouse for a top bar, above it for a bottom bar."""
@@ -87,7 +109,8 @@ class Calendar(Gtk.Application):
         return x, y
 
     def on_key(self, _window, event):
-        if event.keyval == Gdk.KEY_Escape:
+        # Super closes too, so i3 shortcuts work straight away
+        if event.keyval in (Gdk.KEY_Escape, Gdk.KEY_Super_L, Gdk.KEY_Super_R):
             self.quit()
 
 
