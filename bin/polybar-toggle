@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Show or hide the polybar status bar (runs alongside i3bar).
+# Show or hide the polybar status bar.
 # Usage: polybar-toggle [toggle|start|stop]
 
 stop() {

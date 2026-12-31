@@ -113,7 +113,7 @@ This file lives in `~/.config/rofi`, not in the i3 config. It limits drun matchi
 app names and turns on sorting. Test with `rofi -show drun`, typing `steam` and
 `mission center`.
 
-### 7. Link polybar (optional, not the default bar yet)
+### 7. Link polybar (optional replacement for i3bar)
 
 ```bash
 ln -sfn ~/dotfiles/polybar ~/.config/polybar
@@ -121,12 +121,17 @@ polybar-toggle   # run again to hide
 ```
 
 Needs `polybar`, `playerctl`, `pactl` and GTK 3 for Python (`python3-gobject` on
-Fedora, `python-gobject` on Arch). It runs next to i3bar; tray icons stay on i3bar
-while both are up.
+Fedora, `python-gobject` on Arch). If i3bar is also running, the two stack and the
+tray icons stay on i3bar.
 
 To replace i3bar: in `i3/config` remove the `include ~/.config/i3/conf.d/i3bar.conf`
 line, add `exec_always --no-startup-id ~/.local/bin/polybar-toggle start`, then
 restart i3. Volume keys need no change (polybar updates by itself).
+
+To replace it on one machine only (the Fedora box does this): comment out the
+`bar {}` block in that machine's `~/.config/i3/conf.d/i3bar.conf` (it must be a
+real file there, not the symlink into the repo) and add the `exec_always` line to
+its host file.
 
 ### 8. Apply Changes
 
