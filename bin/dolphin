@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Make Dolphin's sidebar and menus use the GTK font, the same one Thunar uses.
+export QT_QPA_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-gtk3}"
+exec /usr/bin/dolphin "$@"

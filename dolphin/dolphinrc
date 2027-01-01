@@ -1,0 +1,32 @@
+[ContentDisplay]
+DirectorySizeMode=None
+UseShortRelativeDates=false
+
+[DetailsMode]
+ExpandableFolders=false
+IconSize=22
+PreviewSize=22
+UseSystemFont=false
+ViewFont=Adwaita Sans,11,-1,5,50,0,0,0,0,0
+
+[General]
+DynamicView=false
+EditableUrl=true
+GlobalViewProps=true
+ShowFullPath=true
+ShowStatusBar=FullWidth
+Version=202
+ViewPropsTimestamp=2026,9,18,18,51,30.816
+
+[Icons]
+Theme=Papirus
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=22
+
+[PlacesPanel]
+IconSize=22
+
+[UiSettings]
+ColorScheme=ArcDarkThunar

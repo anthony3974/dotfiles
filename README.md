@@ -15,6 +15,9 @@ either path edits the tracked file.
 | `i3blocks/` | `~/.config/i3blocks` | i3bar config, plus scripts polybar also uses (`netip`, `weekday`) |
 | `polybar/` | `~/.config/polybar` | status bar, with a click calendar; started by `i3/config`, show/hide with `polybar-toggle` |
 | `rofi/config.rasi` | `~/.config/rofi/config.rasi` | app launcher (`$mod+space`) matching and sorting |
+| `dolphin/dolphinrc` | `~/.config/dolphinrc` | Dolphin file manager settings |
+| `dolphin/dolphinui.rc` | `~/.local/share/kxmlgui5/dolphin/dolphinui.rc` | Dolphin toolbar buttons |
+| `dolphin/ArcDarkThunar.colors` | `~/.local/share/color-schemes/ArcDarkThunar.colors` | Dolphin colors (Arc Dark, like Thunar) |
 | `xmodmap/Xmodmap` | `~/.Xmodmap` | X keyboard remapping |
 | `bin/` | `~/.local/bin` | personal scripts, on `PATH` |
 
@@ -131,7 +134,29 @@ To go back to i3bar: in `i3/config` comment out the `polybar-toggle start` line,
 uncomment the `include ~/.config/i3/conf.d/i3bar.conf` line, run
 `polybar-toggle stop`, then restart i3.
 
-### 8. Apply Changes
+### 8. Configure Dolphin
+
+Needs Dolphin, the Breeze style, Papirus icons and the Adwaita Sans font. On Arch:
+`dolphin breeze papirus-icon-theme adwaita-fonts`. Close Dolphin first, then:
+
+```bash
+mkdir -p ~/.local/share/kxmlgui5/dolphin ~/.local/share/color-schemes
+
+# Back up existing config
+mv ~/.config/dolphinrc ~/.config/dolphinrc.bak 2>/dev/null || true
+mv ~/.local/share/kxmlgui5/dolphin/dolphinui.rc ~/.local/share/kxmlgui5/dolphin/dolphinui.rc.bak 2>/dev/null || true
+
+# Symlink shared config
+ln -sf ~/dotfiles/dolphin/dolphinrc ~/.config/dolphinrc
+ln -sf ~/dotfiles/dolphin/dolphinui.rc ~/.local/share/kxmlgui5/dolphin/dolphinui.rc
+ln -sf ~/dotfiles/dolphin/ArcDarkThunar.colors ~/.local/share/color-schemes/ArcDarkThunar.colors
+```
+
+`bin/dolphin` is a wrapper that makes Dolphin use the GTK font. That font is set in
+`~/.config/gtk-3.0/settings.ini` (not tracked): `gtk-font-name=Adwaita Sans 11`.
+Changing settings inside Dolphin edits the tracked files, so commit them to sync.
+
+### 9. Apply Changes
 
 ```bash
 i3-msg restart
