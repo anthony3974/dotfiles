@@ -20,6 +20,7 @@ either path edits the tracked file.
 | `dolphin/ArcDarkThunar.colors` | `~/.local/share/color-schemes/ArcDarkThunar.colors` | Dolphin colors (Arc Dark, like Thunar) |
 | `xmodmap/Xmodmap` | `~/.Xmodmap` | X keyboard remapping |
 | `bin/` | `~/.local/bin` | personal scripts, on `PATH` |
+| `docs/asus-numberpad-setup.md` | not linked | how to set up the touchpad number pad on the ASUS laptop (TP3402VA) |
 
 `i3/config` ends by starting polybar and including `local.conf`; the
 `conf.d/i3bar.conf` include is commented out.
