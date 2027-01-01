@@ -1,6 +1,6 @@
 # Dotfiles
 
-Personal config for Arch Linux + i3. This is a normal git repo at `~/dotfiles`; the
+Personal config for Fedora or Arch Linux + i3. This is a normal git repo at `~/dotfiles`; the
 places each program expects its config are **symlinks into this repo**, so editing
 either path edits the tracked file.
 
@@ -119,8 +119,14 @@ app names and turns on sorting. Test with `rofi -show drun`, typing `steam` and
 
 ### 7. Link polybar (the status bar)
 
-Install `polybar`, `playerctl`, `pactl` and GTK 3 for Python (`python3-gobject` on
-Fedora, `python-gobject` on Arch), then:
+Needs `polybar`, `playerctl`, `pactl` and GTK 3 for Python (on Arch: `polybar
+playerctl libpulse gtk3 python-gobject`). On Fedora:
+
+```bash
+sudo dnf install polybar playerctl pulseaudio-utils gtk3 python3-gobject
+```
+
+Then:
 
 ```bash
 ln -sfn ~/dotfiles/polybar ~/.config/polybar
@@ -136,8 +142,14 @@ uncomment the `include ~/.config/i3/conf.d/i3bar.conf` line, run
 
 ### 8. Configure Dolphin
 
-Needs Dolphin, the Breeze style, Papirus icons and the Adwaita Sans font. On Arch:
-`dolphin breeze papirus-icon-theme adwaita-fonts`. Close Dolphin first, then:
+Needs Dolphin, the Breeze style, Papirus icons and the Adwaita Sans font (on Arch:
+`dolphin breeze papirus-icon-theme adwaita-fonts`). On Fedora:
+
+```bash
+sudo dnf install dolphin plasma-breeze-qt6 papirus-icon-theme adwaita-sans-fonts
+```
+
+Close Dolphin, then:
 
 ```bash
 mkdir -p ~/.local/share/kxmlgui5/dolphin ~/.local/share/color-schemes
