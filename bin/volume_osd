@@ -55,7 +55,7 @@ TEXT_COLOR="lightgreen"
 
 # --- DYNAMIC RESOLUTION & SCALING ---
 # Extract Primary Monitor: Width, Height, Origin X, Origin Y
-read MON_W MON_H ORIGX ORIGY <<< "$(xrandr --query | awk '/ primary/{split($4, a, "[+x]"); print a[1], a[2], a[3], a[4]}')"
+read MON_W MON_H ORIGX ORIGY <<< "$(xrandr --current | awk '/ primary/{split($4, a, "[+x]"); print a[1], a[2], a[3], a[4]}')"
 
 # Fallbacks if primary flag is missing
 : "${MON_W:=2560}"; : "${MON_H:=1440}"; : "${ORIGX:=0}"; : "${ORIGY:=0}"
