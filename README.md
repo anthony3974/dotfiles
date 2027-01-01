@@ -136,6 +136,11 @@ ln -sfn ~/dotfiles/polybar ~/.config/polybar
 before restarting i3, or there will be no bar. `polybar-toggle` hides or shows it.
 Volume keys need no extra setup (polybar updates by itself).
 
+Colors and modules in `polybar/` are shared by every machine. Per-machine
+differences go in `polybar/hosts/<name>.sh`, where `<name>` is the i3 host file
+`local.conf` links to (step 4). `laptop.sh` gives the laptop a smaller bar; a
+machine with no matching file gets the full one.
+
 To go back to i3bar: in `i3/config` comment out the `polybar-toggle start` line,
 uncomment the `include ~/.config/i3/conf.d/i3bar.conf` line, run
 `polybar-toggle stop`, then restart i3.

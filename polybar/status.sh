@@ -73,7 +73,8 @@ battery)
     show "$color" "BAT:" "$cap% ($stat)"
     ;;
 disk)
-    show "$LABEL" "DISK:" "$(df -k / | awk 'NR==2 {printf "%dG (%.2fT)", $4/(1024*1024), $4/(1024*1024*1024)}')"
+    # a host file can set BAR_DISK_TB=0 to leave out the terabyte figure
+    show "$LABEL" "DISK:" "$(df -k / | awk -v tb="${BAR_DISK_TB:-1}" 'NR==2 {printf "%dG", $4/(1024*1024); if (tb) printf " (%.2fT)", $4/(1024*1024*1024)}')"
     ;;
 memory)
     # used/available; label warns when little is available

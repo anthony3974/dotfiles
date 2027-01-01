@@ -7,6 +7,8 @@ Super or running it again closes it.
 It works like a menu: an override-redirect window (i3 leaves it alone) that
 grabs the mouse and keyboard, so it sees the clicks made elsewhere.
 """
+import os
+import re
 import sys
 
 import gi
@@ -35,6 +37,14 @@ calendar:indeterminate { color: #707880; }
 """
 
 
+def themed_css():
+    """CSS with the green swapped for `primary` from the bar's config.ini."""
+    path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "config.ini")
+    with open(path, encoding="utf-8") as f:
+        found = re.search(r"^primary\s*=\s*(#[0-9A-Fa-f]{6})", f.read(), re.M)
+    return CSS.replace(b"#7EF074", found[1].encode()) if found else CSS
+
+
 class Calendar(Gtk.Application):
     def __init__(self):
         super().__init__(application_id="local.polybar.calendar",
@@ -48,7 +58,7 @@ class Calendar(Gtk.Application):
             return
 
         provider = Gtk.CssProvider()
-        provider.load_from_data(CSS)
+        provider.load_from_data(themed_css())
         screen = Gdk.Screen.get_default()
         Gtk.StyleContext.add_provider_for_screen(
             screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)

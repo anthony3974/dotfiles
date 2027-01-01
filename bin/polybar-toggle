@@ -10,6 +10,10 @@ stop() {
 start() {
     log=${XDG_RUNTIME_DIR:-/tmp}/polybar.log
     : > "$log"
+    # per-machine bar settings, picked by the i3 host file local.conf links to
+    # (laptop.conf -> hosts/laptop.sh); no matching file means the defaults
+    host=~/.config/polybar/hosts/$(basename "$(readlink ~/.config/i3/local.conf)" .conf).sh
+    [ -f "$host" ] && . "$host"
     # one bar per active monitor, like i3bar
     for m in $(polybar --list-monitors | cut -d: -f1); do
         MONITOR=$m setsid -f polybar main >>"$log" 2>&1
