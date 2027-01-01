@@ -250,5 +250,8 @@ mode "resize" {
 
 bindsym $mod+r mode "resize"
 
-include ~/.config/i3/conf.d/i3bar.conf
+# Status bar: polybar on every machine. To go back to i3bar, comment out the
+# exec_always line and uncomment the include.
+exec_always --no-startup-id ~/.local/bin/polybar-toggle start
+#include ~/.config/i3/conf.d/i3bar.conf
 include ~/.config/i3/local.conf

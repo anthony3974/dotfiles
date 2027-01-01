@@ -12,13 +12,14 @@ either path edits the tracked file.
 | `i3/config` | `~/.config/i3/config` | shared i3 config |
 | `i3/conf.d/` | `~/.config/i3/conf.d` | extra i3 includes (e.g. `i3bar.conf`) |
 | `i3/hosts/desktop.conf`, `laptop.conf` | `~/.config/i3/local.conf` | per-machine i3 override (pick one) |
-| `i3blocks/` | `~/.config/i3blocks` | status bar config + `mediaplayer`, `volume` scripts |
-| `polybar/` | `~/.config/polybar` | polybar copy of the i3 bar, with a click calendar; start/stop with `polybar-toggle` |
+| `i3blocks/` | `~/.config/i3blocks` | i3bar config, plus scripts polybar also uses (`netip`, `weekday`) |
+| `polybar/` | `~/.config/polybar` | status bar, with a click calendar; started by `i3/config`, show/hide with `polybar-toggle` |
 | `rofi/config.rasi` | `~/.config/rofi/config.rasi` | app launcher (`$mod+space`) matching and sorting |
 | `xmodmap/Xmodmap` | `~/.Xmodmap` | X keyboard remapping |
 | `bin/` | `~/.local/bin` | personal scripts, on `PATH` |
 
-`i3/config` ends with `include` lines for `conf.d/i3bar.conf` and `local.conf`.
+`i3/config` ends by starting polybar and including `local.conf`; the
+`conf.d/i3bar.conf` include is commented out.
 `~/.bash_profile` (not tracked) puts `~/.local/bin` on `PATH`, so everything in
 `bin/` runs as a command (`res-4k-165`, `toggle-display`, `nightlight`, `volume_osd`,
 `ytm`, `tray`, `ai`, ...).
@@ -113,25 +114,22 @@ This file lives in `~/.config/rofi`, not in the i3 config. It limits drun matchi
 app names and turns on sorting. Test with `rofi -show drun`, typing `steam` and
 `mission center`.
 
-### 7. Link polybar (optional replacement for i3bar)
+### 7. Link polybar (the status bar)
+
+Install `polybar`, `playerctl`, `pactl` and GTK 3 for Python (`python3-gobject` on
+Fedora, `python-gobject` on Arch), then:
 
 ```bash
 ln -sfn ~/dotfiles/polybar ~/.config/polybar
-polybar-toggle   # run again to hide
 ```
 
-Needs `polybar`, `playerctl`, `pactl` and GTK 3 for Python (`python3-gobject` on
-Fedora, `python-gobject` on Arch). If i3bar is also running, the two stack and the
-tray icons stay on i3bar.
+`i3/config` starts it on every machine with `polybar-toggle start`. Do this step
+before restarting i3, or there will be no bar. `polybar-toggle` hides or shows it.
+Volume keys need no extra setup (polybar updates by itself).
 
-To replace i3bar: in `i3/config` remove the `include ~/.config/i3/conf.d/i3bar.conf`
-line, add `exec_always --no-startup-id ~/.local/bin/polybar-toggle start`, then
-restart i3. Volume keys need no change (polybar updates by itself).
-
-To replace it on one machine only (the Fedora box does this): comment out the
-`bar {}` block in that machine's `~/.config/i3/conf.d/i3bar.conf` (it must be a
-real file there, not the symlink into the repo) and add the `exec_always` line to
-its host file.
+To go back to i3bar: in `i3/config` comment out the `polybar-toggle start` line,
+uncomment the `include ~/.config/i3/conf.d/i3bar.conf` line, run
+`polybar-toggle stop`, then restart i3.
 
 ### 8. Apply Changes
 
