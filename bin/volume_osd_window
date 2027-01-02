@@ -31,7 +31,8 @@ class Meter(Gtk.Window):
     def show_volume(self):
         try:
             with open(VOLUME) as f:
-                volume = int(f.read())
+                volume, *muted = f.read().split()
+            volume = int(volume)
         except (OSError, ValueError):
             return
         display = Gdk.Display.get_default()
@@ -44,12 +45,16 @@ class Meter(Gtk.Window):
             size, width, height = 22, 780, 53
         lit = max(0, min(volume // 5, BLOCKS))
         green, orange = min(lit, NORMAL), max(0, lit - NORMAL)
-        text = "#ff7700" if volume > 100 else "lightgreen"
+        normal, boost = ("#5a5a5a", "#5a5a5a") if muted else ("lightgreen", "#ff7700")
+        text = boost if volume > 100 else normal
+        says = f"{volume:3d}% "
+        if muted:  # as wide as the number, so that the bar stays where it is
+            text, says = "#a0a0a0", f"<span size='{size * 800}'>MUTED</span> "
         part = f"<span size='{size}000' foreground='%s'>%s</span>"
         self.label.set_markup(
-            f"<span size='{size}000' weight='bold' font_family='monospace' foreground='{text}'>{volume:3d}% </span>"
-            + part % ("lightgreen", "█" * green)
-            + part % ("#ff7700", "█" * orange)
+            f"<span size='{size}000' weight='bold' font_family='monospace' foreground='{text}'>{says}</span>"
+            + part % (normal, "█" * green)
+            + part % (boost, "█" * orange)
             + part % ("#2a2a2a", "█" * (BLOCKS - lit))
         )
         self.set_size_request(width, height)

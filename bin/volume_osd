@@ -1,6 +1,11 @@
 #!/bin/bash
 
 INPUT="$1"
+FILE="${XDG_RUNTIME_DIR:-/tmp}/volume_osd"
+
+# One press at a time: two that read the same volume would count as one
+exec 9> "$FILE.turn"
+flock -w 1 9
 
 # Get current volume first
 CURRENT=$(pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]\+%' | head -1 | tr -d '%')
@@ -24,10 +29,12 @@ else
     VOL=$CURRENT
 fi
 
+MUTED=$(pactl get-sink-mute @DEFAULT_SINK@ | grep -o 'yes')
+
 # Show it: the window stays open, hidden, and shows the meter whenever this file is written.
 # Starting it again while it runs does nothing, so that only happens when it does not.
-FILE="${XDG_RUNTIME_DIR:-/tmp}/volume_osd"
-echo "$VOL" > "$FILE"
+echo "$VOL ${MUTED:+muted}" > "$FILE"
+exec 9>&-      # the next one's turn; before the window starts, or it would keep the turn
 if flock -n "$FILE.lock" true; then
     setsid -f "$(dirname "$0")/volume_osd_window" "$FILE" >/dev/null 2>&1
 fi
