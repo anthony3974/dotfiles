@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""The volume meter's window. volume_osd starts it and writes the volume to a file; do not run it by hand.
+
+It stays open, hidden, and shows the meter for a second each time that file is written. So holding a
+volume key changes one window instead of opening 25 a second, and the meter is there at once.
+Like the calendar it is an override-redirect window: above fullscreen apps, and never focused.
+"""
+import fcntl
+import os
+import sys
+import time
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
+
+SHOWN_MS = 1000
+BLOCKS, NORMAL = 26, 20  # 5% each: 130% in all, and orange above 100%
+VOLUME = sys.argv[1]
+
+
+class Meter(Gtk.Window):
+    def __init__(self):
+        super().__init__(type=Gtk.WindowType.POPUP, title="vol_osd")
+        self.label = Gtk.Label(xalign=0, margin_start=7, margin_end=7)
+        self.add(self.label)
+        self.hides = 0
+
+    def show_volume(self):
+        try:
+            with open(VOLUME) as f:
+                volume = int(f.read())
+        except (OSError, ValueError):
+            return
+        display = Gdk.Display.get_default()
+        screen = (display.get_primary_monitor() or display.get_monitor(0)).get_geometry()
+        if screen.height >= 2160:
+            size, width, height = 32, 1150, 72
+        elif screen.height <= 1080:
+            size, width, height = 16, 580, 50
+        else:
+            size, width, height = 22, 780, 53
+        lit = max(0, min(volume // 5, BLOCKS))
+        green, orange = min(lit, NORMAL), max(0, lit - NORMAL)
+        text = "#ff7700" if volume > 100 else "lightgreen"
+        part = f"<span size='{size}000' foreground='%s'>%s</span>"
+        self.label.set_markup(
+            f"<span size='{size}000' weight='bold' font_family='monospace' foreground='{text}'>{volume:3d}% </span>"
+            + part % ("lightgreen", "█" * green)
+            + part % ("#ff7700", "█" * orange)
+            + part % ("#2a2a2a", "█" * (BLOCKS - lit))
+        )
+        self.set_size_request(width, height)
+        self.move(screen.x + (screen.width - width) // 2 + 2, screen.y + screen.height * 78 // 100 + 20)
+        self.show_all()
+        self.get_window().raise_()
+        if self.hides:
+            GLib.source_remove(self.hides)
+        self.hides = GLib.timeout_add(SHOWN_MS, self.away)
+
+    def away(self):
+        self.hides = 0
+        self.hide()
+        return False
+
+
+def main():
+    # one of these is enough; the one that runs already sees the file change
+    lock = open(VOLUME + ".lock", "w")
+    for _ in range(10):
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            break
+        except OSError:  # volume_osd holds it for a moment too, when it looks
+            time.sleep(0.01)
+    else:
+        return
+    meter = Meter()
+    watch = Gio.File.new_for_path(VOLUME).monitor_file(Gio.FileMonitorFlags.NONE, None)
+    watch.connect("changed", lambda _w, _f, _o, event: event == Gio.FileMonitorEvent.CHANGES_DONE_HINT and meter.show_volume())
+    meter.show_volume()
+    Gtk.main()
+
+
+main()
