@@ -109,6 +109,8 @@ bindsym Control+Shift+Escape exec --no-startup-id missioncenter
 bindsym $mod+c exec ~/.local/bin/prismlauncher-presentation
 bindsym $mod+n exec thunderbird
 bindsym $mod+m exec --no-startup-id google-chrome-stable
+# Chrome asks to reopen on the workspace it was closed on; bring new windows to the focused one
+exec_always --no-startup-id ~/.local/bin/chrome-here
 bindsym $mod+shift+c exec steam steam://rungameid/588430
 
 # kill focused window

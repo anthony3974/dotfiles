@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Chrome asks to reopen on the workspace it was closed on; bring new windows to the focused one.
+
+Started by exec_always in i3/config. Not a for_window rule: i3 re-runs those on restart, which
+would pull every open Chrome window onto the focused workspace.
+"""
+import json
+import subprocess
+
+events = subprocess.Popen(["i3-msg", "-t", "subscribe", "-m", '["window"]'],
+                          stdout=subprocess.PIPE, text=True)
+for line in events.stdout:  # ends when i3 restarts or exits
+    event = json.loads(line)
+    con = event["container"]
+    if event["change"] == "new" and con.get("window_properties", {}).get("class") == "Google-chrome":
+        subprocess.run(["i3-msg", f'[con_id={con["id"]}] move container to workspace current, focus'],
+                       stdout=subprocess.DEVNULL)
